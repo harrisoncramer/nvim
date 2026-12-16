@@ -9,6 +9,21 @@ return {
 		"yaml.docker-compose",
 		"yaml.gitlab",
 	},
+	root_markers = { ".git" },
+	before_init = function(_, config)
+		if not config.root_dir then
+			return
+		end
+		local dir = vim.fs.joinpath(config.root_dir, "internal", "template", "builtin", "schemas")
+		if not vim.uv.fs_stat(dir) then
+			return
+		end
+		local schemas = config.settings.yaml.schemas
+		schemas[vim.fs.joinpath(dir, "bundle.json")] = "bundles/**/*.yaml"
+		schemas[vim.fs.joinpath(dir, "profile.json")] = "profiles/**/profile.yaml"
+		schemas[vim.fs.joinpath(dir, "workflow.json")] = "workflows/**/*.yaml"
+		schemas[vim.fs.joinpath(dir, "execution-profile.json")] = "execution-profiles/**/execution-profile.yaml"
+	end,
 	settings = {
 		yaml = {
 			kubernetesCRDStore = {
